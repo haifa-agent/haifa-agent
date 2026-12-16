@@ -81,6 +81,8 @@ Reactor 版本由根 `pom.xml` 的 `revision` 属性单点定义，全部模块 
   -Pslow-tests test
 ```
 
+`dev` 的 Dev Nightly Live 首次失败后，若所有未通过的作业均未分配到托管运行器、未执行任何步骤，且 GitHub 明确标注运行器分配失败，工作流会在原提交上自动重跑这些作业一次。测试失败或人工取消时不自动重跑。
+
 精确运行慢测或架构类时也必须添加对应 Profile（或显式覆盖 `-Dhaifa.surefire.excludedGroups=""`）；仅使用 `-Dtest=<Class>` 仍会被默认标签过滤。
 
 Windows 下 Surefire/Failsafe 的 fork JVM 显式允许 manifest-only JAR 引用不同盘符上的绝对
