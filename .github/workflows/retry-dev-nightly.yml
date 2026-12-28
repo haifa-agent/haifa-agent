@@ -1,0 +1,35 @@
+name: Retry Dev Nightly runner allocation
+
+on:
+    workflow_run:
+        workflows: [Dev Nightly Live]
+        branches: [dev]
+        types: [completed]
+
+permissions: {}
+
+jobs:
+    retry:
+        if: >-
+            github.event.workflow_run.conclusion == 'failure' &&
+            github.event.workflow_run.run_attempt == 1 &&
+            github.event.workflow_run.head_repository.full_name == github.repository &&
+            github.event.workflow_run.path == '.github/workflows/dev-nightly-live.yml'
+        concurrency: retry-nightly-${{ github.event.workflow_run.id }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            actions: write
+            checks: read
+            contents: read
+        steps:
+            # Use the default branch's script, never the triggering run's checkout.
+            - uses: actions/checkout@v4
+              with:
+                  persist-credentials: false
+                  sparse-checkout: build-support/scripts
+            - name: Retry unallocated hosted jobs once
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  NIGHTLY_RUN_ID: ${{ github.event.workflow_run.id }}
+              run: python3 build-support/scripts/retry_dev_nightly.py
